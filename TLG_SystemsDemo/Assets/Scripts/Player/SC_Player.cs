@@ -1,0 +1,298 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+using static UnityEngine.GraphicsBuffer;
+
+public class Player : MonoBehaviour
+{
+    // Prefab Data
+    [Header("Prefab Objects")]
+    [SerializeField] private PlayerCamera mPlayerCamera;
+    [SerializeField] private GameObject mPlayerBody;
+    private CharacterController mCharacterController;
+
+    // Movement settings
+    public enum PlayerMovementSetting { WALK, RUN, CROUCH, IN_MENU }
+
+    [Header("Movement Settings")]
+    [SerializeField] private PlayerMovementSetting mMovementSetting = PlayerMovementSetting.WALK;
+
+    [SerializeField] private float mWalkSpeed = 4.0f;
+    [SerializeField] private float mRunSpeed = 7.0f;
+    [SerializeField] private float mCrouchSpeed = 2.0f;
+
+    private float mCrouchDelay = 0;
+
+    private Vector3 mKinematicMotion = Vector3.zero;
+
+    [SerializeField] private float mGravityForce = 10;
+    [SerializeField] private float mTerminalVelocity = 100;
+    private float mYVelocity = 0;
+
+    private float mJumpDelay = 0;
+
+    [SerializeField] private float mJumpForce = 10;
+    private bool mIsGrounded = true;
+
+    private float mGroundedTime = 0;
+
+    [Range(0f, 1f)][SerializeField] private float mLookSensitivity = .05f;
+    [Range(0f, 90f)][SerializeField] private float mPitchLimit = 88f;
+
+    private float mPitch = 90;
+
+    private Vector3 mLastPos;
+
+    // Input Actions
+    private InputAction mMoveAction;
+    private InputAction mLookAction;
+    private InputAction mInteractAction;
+    private InputAction mCrouchAction;
+    private InputAction mSprintAction;
+    private InputAction mJumpAction;
+    private InputAction mCycleWeaponAction;
+    private InputAction mPauseAction;
+
+    // Stamina data
+    [Header("Stamina")]
+    [SerializeField] private float mBaseSprintStaminaDrain;
+    [SerializeField] private float mMaxStamina;
+    [SerializeField] private float mStamina;
+
+    // UI
+    [Header("HUD")]
+    [SerializeField] private Canvas mHUD;
+
+    // Crouching
+    private Vector3 mBaseBodySize;
+    private Vector3 mCrouchedBodySize;
+    private Vector3 mBaseBodyPosition;
+    private Vector3 mCrouchedBodyPosition;
+
+    private Vector3 mBaseCameraPosition;
+    private Vector3 mCrouchedCameraPosition;
+
+
+    // STARTING DATA
+
+    private void Start()
+    {
+        // Find relevant data in object
+        mCharacterController = GetComponent<CharacterController>();
+
+        // Crouching Data
+        mBaseBodySize = mPlayerBody.transform.localScale;
+        mCrouchedBodySize = new Vector3(mBaseBodySize.x, mBaseBodySize.y / 2, mBaseBodySize.z);
+
+        mBaseBodyPosition = mPlayerBody.transform.localPosition;
+        mCrouchedBodyPosition = new Vector3(mBaseBodyPosition.x, mBaseBodyPosition.y - ((mBaseBodySize.y - mCrouchedBodySize.y) / 2), mBaseBodyPosition.z);
+
+        mBaseCameraPosition = mPlayerCamera.transform.localPosition;
+        mCrouchedCameraPosition = new Vector3(mBaseCameraPosition.x, mBaseCameraPosition.y / 2, mBaseCameraPosition.z);
+
+        // Input Actions
+        mMoveAction = InputSystem.actions.FindAction("Move", throwIfNotFound: true);
+        mLookAction = InputSystem.actions.FindAction("Look", throwIfNotFound: true);
+        mInteractAction = InputSystem.actions.FindAction("Interact", throwIfNotFound: true);
+        mCrouchAction = InputSystem.actions.FindAction("Crouch", throwIfNotFound: true);
+        mSprintAction = InputSystem.actions.FindAction("Sprint", throwIfNotFound: true);
+        mJumpAction = InputSystem.actions.FindAction("Jump", throwIfNotFound: true);
+        mCycleWeaponAction = InputSystem.actions.FindAction("CycleWeapon", throwIfNotFound: true);
+        mPauseAction = InputSystem.actions.FindAction("Pause", throwIfNotFound: true);
+
+        // For checks
+        mLastPos = transform.position;
+    }
+
+
+    // MOVEMENT AND CHARACTER DATA
+
+    // Update stamina
+    private void UpdateCharacterData()
+    {
+        // If sprinting, drain stamina. If not, don't
+        if (mMovementSetting == PlayerMovementSetting.RUN) { mStamina -= mBaseSprintStaminaDrain * Time.deltaTime; }
+        else if (mStamina < mMaxStamina) { mStamina += mBaseSprintStaminaDrain / 5.0f * Time.deltaTime; }
+
+        if (mCrouchDelay > 0) { mCrouchDelay -= Time.deltaTime; }
+
+        if (mJumpDelay > 0) { mJumpDelay -= Time.deltaTime; }
+
+        if (mIsGrounded) { mGroundedTime += Time.deltaTime; }
+        else { mGroundedTime = 0; }
+    }
+
+    // Apply player input and move character
+    private void FixedUpdate()
+    {
+        // Update stamina
+        UpdateCharacterData();
+
+        // UI
+        if (mMovementSetting == PlayerMovementSetting.IN_MENU)
+        {
+            SetCursorLocked(false);
+            mHUD.enabled = false;
+        }
+
+        // Not UI
+        else
+        {
+            SetCursorLocked(true);
+            mHUD.enabled = true;
+
+            // Move
+            SetLookRotation();
+            ApplyPlayerInput();
+            ApplyGravity();
+
+            mLastPos = transform.position;
+
+            mCharacterController.Move(mKinematicMotion * Time.deltaTime); // Velocity is in m/s, so account for framerate
+        }
+    }
+
+    // Look around
+    private void SetLookRotation()
+    {
+        Vector2 lookInput = mLookAction.ReadValue<Vector2>();
+
+        mPitch += lookInput.y * mLookSensitivity * -1;
+        mPitch = Mathf.Clamp(mPitch, -mPitchLimit, mPitchLimit);
+
+        mPlayerCamera.SetRotationInstant(Quaternion.Euler(mPitch, 0, 0));
+        transform.Rotate(0, lookInput.x * mLookSensitivity, 0);
+    }
+
+    // Player movement other than looking
+    private void ApplyPlayerInput()
+    {
+        Vector2 movement = mMoveAction.ReadValue<Vector2>();
+
+        // Process input based on current movement setting and update movement setting accordingly
+        mKinematicMotion = new Vector3(movement.x, 0, movement.y);
+
+        bool sprintKey = mSprintAction.IsPressed();
+        bool crouchKey = mCrouchAction.WasPressedThisFrame() && mCrouchDelay <= 0;
+
+        if (crouchKey)
+        {
+            if (mMovementSetting == PlayerMovementSetting.CROUCH) { mMovementSetting = PlayerMovementSetting.WALK; }
+            else { mMovementSetting = PlayerMovementSetting.CROUCH; }
+
+            mCrouchDelay = 0.2f;
+        }
+
+        if (mMovementSetting == PlayerMovementSetting.RUN)
+        {
+            if (mKinematicMotion == Vector3.zero || !sprintKey || mStamina <= 0)
+            {
+                mMovementSetting = PlayerMovementSetting.WALK;
+            }
+        }
+        else if (sprintKey && mStamina > 2 && mKinematicMotion != Vector3.zero)
+        {
+            mMovementSetting = PlayerMovementSetting.RUN;
+        }
+
+        // Move based on new movement setting
+        switch (mMovementSetting)
+        {
+            case PlayerMovementSetting.CROUCH:
+                mKinematicMotion *= mCrouchSpeed;
+
+                mPlayerBody.transform.localScale = mCrouchedBodySize;
+                mPlayerBody.transform.localPosition = mCrouchedBodyPosition;
+                mPlayerCamera.SetTargetPosition(mCrouchedCameraPosition);
+                break;
+
+            case PlayerMovementSetting.RUN:
+                mKinematicMotion *= mRunSpeed;
+
+                mPlayerBody.transform.localScale = mBaseBodySize;
+                mPlayerBody.transform.localPosition = mBaseBodyPosition;
+                mPlayerCamera.SetTargetPosition(mBaseCameraPosition);
+                break;
+
+            case PlayerMovementSetting.WALK:
+            default:
+                mKinematicMotion *= mWalkSpeed;
+
+                mPlayerBody.transform.localScale = mBaseBodySize;
+                mPlayerBody.transform.localPosition = mBaseBodyPosition;
+                mPlayerCamera.SetTargetPosition(mBaseCameraPosition);
+                break;
+        }
+
+        // Movement
+        mKinematicMotion = transform.TransformDirection(mKinematicMotion);
+
+        // Jumping
+        if (mJumpAction.WasPressedThisFrame() && mIsGrounded && mJumpDelay <= 0)
+        {
+            mYVelocity = mJumpForce;
+            mGroundedTime = 0;
+            mJumpDelay = 0.2f;
+        }
+    }
+
+    // Gravity and Sliding
+    private void ApplyGravity()
+    {
+        mIsGrounded = false;
+
+        mYVelocity -= mGravityForce * Time.deltaTime;
+        Mathf.Clamp(mYVelocity, -mTerminalVelocity, mTerminalVelocity);
+
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hitInfo, 5))
+        {
+            if (hitInfo.distance < 1f)
+            {
+                mIsGrounded = Mathf.Abs(mLastPos.y - transform.position.y) < 0.1f;
+                if (mGroundedTime >= 0.1f) { mYVelocity = 0; }
+
+                if (Vector3.Angle(hitInfo.normal, Vector3.up) > mCharacterController.slopeLimit)
+                {
+                    Vector3 slide = Vector3.Cross(hitInfo.normal, Vector3.Cross(hitInfo.normal, Vector3.up)) * 0.5f * mGravityForce;
+                    mKinematicMotion += slide;
+
+                    float sqrMag = mKinematicMotion.sqrMagnitude;
+                    if (sqrMag > mTerminalVelocity * mTerminalVelocity) { mKinematicMotion *= mTerminalVelocity / (Mathf.Sqrt(sqrMag)); }
+                }
+
+                mKinematicMotion = Vector3.ProjectOnPlane(mKinematicMotion, hitInfo.normal);
+            }
+
+            if (mTerminalVelocity < 0 && hitInfo.distance < mYVelocity * Time.deltaTime) { mYVelocity = hitInfo.distance / Time.deltaTime; }
+        }
+
+        mKinematicMotion.y += mYVelocity;
+    }
+
+    // Lock/Unlock cursor for UI vs game
+    public void SetCursorLocked(bool isLocked)
+    {
+        if (isLocked)
+        {
+            UnityEngine.Cursor.lockState = CursorLockMode.Locked;
+            UnityEngine.Cursor.visible = false;
+        }
+        else
+        {
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+        }
+    }
+
+
+    // UTILITY FUNCTIONS
+
+    public float GetStamina() { return mStamina; }
+    public float GetMaxStamina() { return mMaxStamina; }
+
+    public PlayerMovementSetting GetMovementState() { return mMovementSetting; }
+
+    public bool IsMoving() { return mKinematicMotion != Vector3.zero; }
+}

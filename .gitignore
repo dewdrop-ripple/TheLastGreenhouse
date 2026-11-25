@@ -136,3 +136,7 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+/TLG_SystemsDemo/Library
+/TLG_SystemsDemo/obj
+/TLG_SystemsDemo/Temp
+/TLG_SystemsDemo/UserSettings
