@@ -34,9 +34,6 @@ public class Player : MonoBehaviour
     private float mJumpDelay = 0;
 
     [SerializeField] private float mJumpForce = 10;
-    private bool mIsGrounded = true;
-
-    private float mGroundedTime = 0;
 
     [Range(0f, 1f)][SerializeField] private float mLookSensitivity = .05f;
     [Range(0f, 90f)][SerializeField] private float mPitchLimit = 88f;
@@ -120,8 +117,7 @@ public class Player : MonoBehaviour
 
         if (mJumpDelay > 0) { mJumpDelay -= Time.deltaTime; }
 
-        if (mIsGrounded) { mGroundedTime += Time.deltaTime; }
-        else { mGroundedTime = 0; }
+        if (mCharacterController.isGrounded) { mYVelocity = 0; }
     }
 
     // Apply player input and move character
@@ -230,10 +226,9 @@ public class Player : MonoBehaviour
         mKinematicMotion = transform.TransformDirection(mKinematicMotion);
 
         // Jumping
-        if (mJumpAction.WasPressedThisFrame() && mIsGrounded && mJumpDelay <= 0)
+        if (mJumpAction.WasPressedThisFrame() && mCharacterController.isGrounded && mJumpDelay <= 0)
         {
             mYVelocity = mJumpForce;
-            mGroundedTime = 0;
             mJumpDelay = 0.2f;
         }
     }
@@ -241,31 +236,32 @@ public class Player : MonoBehaviour
     // Gravity and Sliding
     private void ApplyGravity()
     {
-        mIsGrounded = false;
-
+        // Move down based on gravity
         mYVelocity -= mGravityForce * Time.deltaTime;
         Mathf.Clamp(mYVelocity, -mTerminalVelocity, mTerminalVelocity);
 
-        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hitInfo, 5))
+        // If ground is nearby
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hitInfo, 7))
         {
-            if (hitInfo.distance < 1f)
+            float groundAngle = Vector3.Angle(hitInfo.normal, Vector3.up);
+            
+            // Slide
+            if (groundAngle > mCharacterController.slopeLimit)
             {
-                mIsGrounded = Mathf.Abs(mLastPos.y - transform.position.y) < 0.1f;
-                if (mGroundedTime >= 0.1f) { mYVelocity = 0; }
+                float highestPointIncrease = 6.5f * Mathf.Pow(10, -8) * Mathf.Pow(groundAngle, 4);
+                float actualGroundDistance = hitInfo.distance - highestPointIncrease;
 
-                if (Vector3.Angle(hitInfo.normal, Vector3.up) > mCharacterController.slopeLimit)
+                if (actualGroundDistance < 1)
                 {
-                    Vector3 slide = Vector3.Cross(hitInfo.normal, Vector3.Cross(hitInfo.normal, Vector3.up)) * 0.5f * mGravityForce;
+                    Vector3 slide = Vector3.Cross(hitInfo.normal, Vector3.Cross(hitInfo.normal, Vector3.up)) * 0.75f * mGravityForce;
                     mKinematicMotion += slide;
 
                     float sqrMag = mKinematicMotion.sqrMagnitude;
                     if (sqrMag > mTerminalVelocity * mTerminalVelocity) { mKinematicMotion *= mTerminalVelocity / (Mathf.Sqrt(sqrMag)); }
+
+                    mKinematicMotion = Vector3.ProjectOnPlane(mKinematicMotion, hitInfo.normal);
                 }
-
-                mKinematicMotion = Vector3.ProjectOnPlane(mKinematicMotion, hitInfo.normal);
             }
-
-            if (mTerminalVelocity < 0 && hitInfo.distance < mYVelocity * Time.deltaTime) { mYVelocity = hitInfo.distance / Time.deltaTime; }
         }
 
         mKinematicMotion.y += mYVelocity;
