@@ -54,7 +54,8 @@ public class Player : MonoBehaviour
 
     // Stamina data
     [Header("Stamina")]
-    [SerializeField] private float mBaseSprintStaminaDrain;
+    [SerializeField] private float mSprintStaminaDrain;
+    [SerializeField] private float mStaminaRegen;
     [SerializeField] private float mMaxStamina;
     [SerializeField] private float mStamina;
 
@@ -87,7 +88,7 @@ public class Player : MonoBehaviour
         mCrouchedBodyPosition = new Vector3(mBaseBodyPosition.x, mBaseBodyPosition.y - ((mBaseBodySize.y - mCrouchedBodySize.y) / 2), mBaseBodyPosition.z);
 
         mBaseCameraPosition = mPlayerCamera.transform.localPosition;
-        mCrouchedCameraPosition = new Vector3(mBaseCameraPosition.x, mBaseCameraPosition.y / 2, mBaseCameraPosition.z);
+        mCrouchedCameraPosition = new Vector3(mBaseCameraPosition.x, mBaseCameraPosition.y - 1, mBaseCameraPosition.z);
 
         // Input Actions
         mMoveAction = InputSystem.actions.FindAction("Move", throwIfNotFound: true);
@@ -110,8 +111,8 @@ public class Player : MonoBehaviour
     private void UpdateCharacterData()
     {
         // If sprinting, drain stamina. If not, don't
-        if (mMovementSetting == PlayerMovementSetting.RUN) { mStamina -= mBaseSprintStaminaDrain * Time.deltaTime; }
-        else if (mStamina < mMaxStamina) { mStamina += mBaseSprintStaminaDrain / 5.0f * Time.deltaTime; }
+        if (mMovementSetting == PlayerMovementSetting.RUN) { mStamina -= mSprintStaminaDrain * Time.deltaTime; }
+        else if (mStamina < mMaxStamina) { mStamina += mStaminaRegen * Time.deltaTime; }
 
         if (mCrouchDelay > 0) { mCrouchDelay -= Time.deltaTime; }
 

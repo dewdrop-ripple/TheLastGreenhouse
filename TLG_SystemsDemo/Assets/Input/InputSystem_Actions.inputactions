@@ -388,7 +388,7 @@
                 {
                     "name": "",
                     "id": "eec7d30e-1389-4d04-9589-6ea18fe732c0",
-                    "path": "<Keyboard>/escape",
+                    "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
