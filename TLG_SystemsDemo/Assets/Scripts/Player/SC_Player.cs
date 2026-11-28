@@ -15,7 +15,7 @@ public class Player : MonoBehaviour
     private CharacterController mCharacterController;
 
     // Movement settings
-    public enum PlayerMovementSetting { WALK, RUN, CROUCH, IN_MENU }
+    public enum PlayerMovementSetting { WALK, RUN, CROUCH }
 
     [Header("Movement Settings")]
     [SerializeField] private PlayerMovementSetting mMovementSetting = PlayerMovementSetting.WALK;
@@ -38,6 +38,8 @@ public class Player : MonoBehaviour
 
     [Range(0f, 1f)][SerializeField] private float mLookSensitivity = .05f;
     [Range(0f, 90f)][SerializeField] private float mPitchLimit = 88f;
+
+    [SerializeField] private float mGamepadExtraSens = 15;
 
     private float mPitch = 90;
 
@@ -64,6 +66,12 @@ public class Player : MonoBehaviour
     [Header("HUD")]
     [SerializeField] private Canvas mHUD;
 
+    // Pausing
+    [SerializeField] private Canvas mPauseMenu;
+    [SerializeField] private GameObject mPauseMenuFirstButton;
+    public bool mIsPaused = false;
+    private float mPauseDelay = 0;
+
     // Crouching
     private Vector3 mBaseBodySize;
     private Vector3 mCrouchedBodySize;
@@ -82,6 +90,8 @@ public class Player : MonoBehaviour
 
     private void Start()
     {
+        Time.timeScale = 1.0f;
+
         // Find relevant data in object
         mCharacterController = GetComponent<CharacterController>();
 
@@ -112,6 +122,34 @@ public class Player : MonoBehaviour
 
     // MOVEMENT AND CHARACTER DATA
 
+    // For Pausing
+    private void Update()
+    {
+        if (mPauseAction.WasPressedThisFrame() && mPauseDelay <= 0)
+        {
+            SetPaused(!mIsPaused);
+        }
+
+        // UI
+        if (mIsPaused)
+        {
+            SetCursorLocked(false);
+            mHUD.enabled = false;
+            mPauseMenu.enabled = true;
+        }
+        else
+        {
+            SetCursorLocked(true);
+            mHUD.enabled = true;
+            mPauseMenu.enabled = false;
+        }
+
+        if (mPauseDelay > 0)
+        {
+            mPauseDelay -= Time.unscaledDeltaTime;
+        }
+    }
+
     // Update stamina
     private void UpdateCharacterData()
     {
@@ -129,37 +167,30 @@ public class Player : MonoBehaviour
     // Apply player input and move character
     private void FixedUpdate()
     {
+        if (mPauseAction.WasPressedThisFrame() && mPauseDelay <= 0)
+        {
+            SetPaused(!mIsPaused);
+        }
+
         // Update stamina
         UpdateCharacterData();
 
-        // UI
-        if (mMovementSetting == PlayerMovementSetting.IN_MENU)
-        {
-            SetCursorLocked(false);
-            mHUD.enabled = false;
-        }
+        // Move
+        SetLookRotation();
+        ApplyPlayerInput();
+        ApplyGravity();
 
-        // Not UI
-        else
-        {
-            SetCursorLocked(true);
-            mHUD.enabled = true;
+        mLastPos = transform.position;
 
-            // Move
-            SetLookRotation();
-            ApplyPlayerInput();
-            ApplyGravity();
-
-            mLastPos = transform.position;
-
-            mCharacterController.Move(mKinematicMotion * Time.deltaTime); // Velocity is in m/s, so account for framerate
-        }
+        mCharacterController.Move(mKinematicMotion * Time.deltaTime); // Velocity is in m/s, so account for framerate
     }
 
     // Look around
     private void SetLookRotation()
     {
         Vector2 lookInput = mLookAction.ReadValue<Vector2>();
+
+        if (Gamepad.current != null) { lookInput *= mGamepadExtraSens; }
 
         mPitch += lookInput.y * mLookSensitivity * -1;
         mPitch = Mathf.Clamp(mPitch, -mPitchLimit, mPitchLimit);
@@ -239,9 +270,12 @@ public class Player : MonoBehaviour
         }
 
         // Items
-        float cycle = mCycleWeaponAction.ReadValue<float>();
-        if (cycle < 0) { PreviousItem(); }
-        else if (cycle > 0) { NextItem(); }
+        if (mCycleWeaponAction.WasPerformedThisFrame())
+        {
+            float cycle = mCycleWeaponAction.ReadValue<float>();
+            if (cycle < 0) { PreviousItem(); }
+            else if (cycle > 0) { NextItem(); }
+        }
     }
 
     // Gravity and Sliding
@@ -290,6 +324,26 @@ public class Player : MonoBehaviour
         {
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
+        }
+    }
+
+    // Pause
+    public void SetPaused(bool isPaused)
+    {
+        mPauseDelay = 0.2f;
+        if (isPaused)
+        {
+            mIsPaused = true;
+            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+            Time.timeScale = 0.0f;
+
+            FindAnyObjectByType<EventSystem>().SetSelectedGameObject(mPauseMenuFirstButton);
+        }
+        else
+        {
+            mIsPaused = false;
+            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInFixedUpdate;
+            Time.timeScale = 1.0f;
         }
     }
 

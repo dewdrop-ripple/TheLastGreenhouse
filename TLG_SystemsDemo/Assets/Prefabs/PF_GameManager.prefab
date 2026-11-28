@@ -44,4 +44,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfd39e8a8a0387c4ab5d3f214724c344, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  mSpawnPlayerSceneName: MAP_Demo_FirstPersonMovement
   mPlayerPrefab: {fileID: 6295297544813977902, guid: 54a9ec4b034765042b375d76c5224d8e, type: 3}
