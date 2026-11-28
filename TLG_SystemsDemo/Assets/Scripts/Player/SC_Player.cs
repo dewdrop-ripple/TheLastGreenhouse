@@ -63,14 +63,22 @@ public class Player : MonoBehaviour
     [SerializeField] private float mStamina;
 
     // UI
+    public enum PlayerMenuSetting { NONE, PAUSED, PLANTING }
+
+    private PlayerMenuSetting mMenuSetting = PlayerMenuSetting.NONE;
+
+
     [Header("HUD")]
     [SerializeField] private Canvas mHUD;
 
     // Pausing
     [SerializeField] private Canvas mPauseMenu;
     [SerializeField] private GameObject mPauseMenuFirstButton;
-    public bool mIsPaused = false;
     private float mPauseDelay = 0;
+
+    // Planting
+    [SerializeField] private Canvas mPlantMenu;
+    [SerializeField] private GameObject mPlantMenuFirstButton;
 
     // Crouching
     private Vector3 mBaseBodySize;
@@ -84,6 +92,10 @@ public class Player : MonoBehaviour
     // Items
     [SerializeField] private List<Item> mEquipedItems;
     [SerializeField] private int mSelectedItemIndex;
+
+    // Interaction
+    [SerializeField] private GameObject mTargetObject;
+    [SerializeField] private float mInteractDistance;
 
 
     // STARTING DATA
@@ -127,27 +139,37 @@ public class Player : MonoBehaviour
     {
         if (mPauseAction.WasPressedThisFrame() && mPauseDelay <= 0)
         {
-            SetPaused(!mIsPaused);
+            if (mMenuSetting == PlayerMenuSetting.PAUSED) { SetMenuSetting(PlayerMenuSetting.NONE); }
+            else { SetMenuSetting(PlayerMenuSetting.PAUSED); }
         }
 
         // UI
-        if (mIsPaused)
+        switch (mMenuSetting)
         {
-            SetCursorLocked(false);
-            mHUD.enabled = false;
-            mPauseMenu.enabled = true;
-        }
-        else
-        {
-            SetCursorLocked(true);
-            mHUD.enabled = true;
-            mPauseMenu.enabled = false;
+            case PlayerMenuSetting.PAUSED:
+                SetCursorLocked(false);
+                if (mHUD.enabled) mHUD.enabled = false;
+                if (mPlantMenu.enabled) mPlantMenu.enabled = false;
+                if (!mPauseMenu.enabled) mPauseMenu.enabled = true;
+                break;
+
+            case PlayerMenuSetting.PLANTING:
+                SetCursorLocked(false);
+                if (mHUD.enabled) mHUD.enabled = false;
+                if (!mPlantMenu.enabled) mPlantMenu.enabled = true;
+                if (mPauseMenu.enabled) mPauseMenu.enabled = false;
+                break;
+
+            case PlayerMenuSetting.NONE:
+            default:
+                SetCursorLocked(true);
+                if (!mHUD.enabled) mHUD.enabled = true;
+                if (mPlantMenu.enabled) mPlantMenu.enabled = false;
+                if (mPauseMenu.enabled) mPauseMenu.enabled = false;
+                break;
         }
 
-        if (mPauseDelay > 0)
-        {
-            mPauseDelay -= Time.unscaledDeltaTime;
-        }
+        if (mPauseDelay > 0) { mPauseDelay -= Time.unscaledDeltaTime; }
     }
 
     // Update stamina
@@ -169,7 +191,8 @@ public class Player : MonoBehaviour
     {
         if (mPauseAction.WasPressedThisFrame() && mPauseDelay <= 0)
         {
-            SetPaused(!mIsPaused);
+            if (mMenuSetting == PlayerMenuSetting.PAUSED) { SetMenuSetting(PlayerMenuSetting.NONE); }
+            else { SetMenuSetting(PlayerMenuSetting.PAUSED); }
         }
 
         // Update stamina
@@ -179,6 +202,7 @@ public class Player : MonoBehaviour
         SetLookRotation();
         ApplyPlayerInput();
         ApplyGravity();
+        CheckLookTarget();
 
         mLastPos = transform.position;
 
@@ -276,6 +300,11 @@ public class Player : MonoBehaviour
             if (cycle < 0) { PreviousItem(); }
             else if (cycle > 0) { NextItem(); }
         }
+
+        if (mInteractAction.WasPressedThisFrame() && mMenuSetting == PlayerMenuSetting.NONE && mTargetObject != null)
+        {
+            mTargetObject.GetComponent<Tile>().Interact(this);
+        }
     }
 
     // Gravity and Sliding
@@ -312,6 +341,20 @@ public class Player : MonoBehaviour
         mKinematicMotion.y += mYVelocity;
     }
 
+    private void CheckLookTarget()
+    {
+        if (Physics.Raycast(mPlayerCamera.transform.position + mPlayerCamera.transform.forward, mPlayerCamera.transform.forward, out RaycastHit hitInfo, mInteractDistance))
+        {
+            if (hitInfo.collider.tag == "Interactable") 
+            { 
+                mTargetObject = hitInfo.collider.gameObject;
+                return;
+            }
+        }
+
+        mTargetObject = null;
+    }
+
     // Lock/Unlock cursor for UI vs game
     public void SetCursorLocked(bool isLocked)
     {
@@ -327,25 +370,36 @@ public class Player : MonoBehaviour
         }
     }
 
-    // Pause
-    public void SetPaused(bool isPaused)
+    // Pause/Planting
+    public void SetMenuSetting(PlayerMenuSetting setting)
     {
         mPauseDelay = 0.2f;
-        if (isPaused)
-        {
-            mIsPaused = true;
-            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
-            Time.timeScale = 0.0f;
 
-            FindAnyObjectByType<EventSystem>().SetSelectedGameObject(mPauseMenuFirstButton);
-        }
-        else
+        mMenuSetting = setting;
+
+        switch (mMenuSetting)
         {
-            mIsPaused = false;
-            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInFixedUpdate;
-            Time.timeScale = 1.0f;
+            case PlayerMenuSetting.PAUSED:
+                InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+                Time.timeScale = 0.0f;
+                FindAnyObjectByType<EventSystem>().SetSelectedGameObject(mPauseMenuFirstButton);
+                break;
+
+            case PlayerMenuSetting.PLANTING:
+                InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+                FindAnyObjectByType<EventSystem>().SetSelectedGameObject(mPlantMenuFirstButton);
+                Time.timeScale = 0.0f;
+                break;
+
+            case PlayerMenuSetting.NONE:
+            default:
+                InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInFixedUpdate;
+                Time.timeScale = 1.0f;
+                break;
         }
     }
+
+    public void CloseMenu() { SetMenuSetting(PlayerMenuSetting.NONE); }
 
 
     // UTILITY FUNCTIONS

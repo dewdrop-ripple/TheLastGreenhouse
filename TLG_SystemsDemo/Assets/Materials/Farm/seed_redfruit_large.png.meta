@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 04f8054b3aea5f842b071c9e1effd1db
+guid: 722f63b4975f36a42976c05c04e885f8
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8603896340261770568
-    second: icon_lightning_yellow_0
+      213: -5161630515522921098
+    second: tile_0045_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: icon_lightning_yellow_0
+      name: tile_0045_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 50
-        height: 50
+        width: 16
+        height: 16
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8451695d22e276770800000000000000
-      internalID: 8603896340261770568
+      spriteID: 67d9074c4643e58b0800000000000000
+      internalID: -5161630515522921098
       vertices: []
       indices: 
       edges: []
@@ -153,7 +153,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -162,7 +162,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      tile_0045_0: -5161630515522921098
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
