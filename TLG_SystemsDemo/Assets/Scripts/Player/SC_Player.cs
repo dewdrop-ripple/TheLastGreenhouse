@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -71,6 +72,10 @@ public class Player : MonoBehaviour
 
     private Vector3 mBaseCameraPosition;
     private Vector3 mCrouchedCameraPosition;
+
+    // Items
+    [SerializeField] private List<Item> mEquipedItems;
+    [SerializeField] private int mSelectedItemIndex;
 
 
     // STARTING DATA
@@ -232,6 +237,11 @@ public class Player : MonoBehaviour
             mYVelocity = mJumpForce;
             mJumpDelay = 0.2f;
         }
+
+        // Items
+        float cycle = mCycleWeaponAction.ReadValue<float>();
+        if (cycle < 0) { PreviousItem(); }
+        else if (cycle > 0) { NextItem(); }
     }
 
     // Gravity and Sliding
@@ -295,4 +305,42 @@ public class Player : MonoBehaviour
 
     // This is the angle of the player on a map viewed from above
     public float GetGroundPlaneRotation() { return transform.eulerAngles.y; }
+
+    public Item GetSelectedItem()
+    {
+        if (mEquipedItems.Count == 0) { return null; }
+        return mEquipedItems[mSelectedItemIndex];
+    }
+
+    public Item GetNextItem()
+    {
+        if (mEquipedItems.Count == 0) { return null; }
+        if (mEquipedItems.Count == 1) { return mEquipedItems[mSelectedItemIndex]; }
+        return mEquipedItems[(mSelectedItemIndex + 1) % mEquipedItems.Count];
+    }
+
+    public Item GetPreviousItem()
+    {
+        if (mEquipedItems.Count == 0) { return null; }
+        if (mEquipedItems.Count == 1) { return mEquipedItems[mSelectedItemIndex]; }
+
+        int prevIndex = mSelectedItemIndex - 1;
+        if (prevIndex == -1) { prevIndex = mEquipedItems.Count - 1; }
+
+        return mEquipedItems[prevIndex];
+    }
+
+    public void NextItem() 
+    {
+        if (mEquipedItems.Count <= 1) { return; }
+        mSelectedItemIndex = (mSelectedItemIndex + 1) % mEquipedItems.Count; 
+    }
+
+    public void PreviousItem() 
+    {
+        if (mEquipedItems.Count <= 1) { return; }
+
+        mSelectedItemIndex--;
+        if (mSelectedItemIndex == -1) { mSelectedItemIndex = mEquipedItems.Count - 1; }
+    }
 }
