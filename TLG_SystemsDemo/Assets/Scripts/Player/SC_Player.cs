@@ -292,4 +292,7 @@ public class Player : MonoBehaviour
     public PlayerMovementSetting GetMovementState() { return mMovementSetting; }
 
     public bool IsMoving() { return mKinematicMotion != Vector3.zero; }
+
+    // This is the angle of the player on a map viewed from above
+    public float GetGroundPlaneRotation() { return transform.eulerAngles.y; }
 }
