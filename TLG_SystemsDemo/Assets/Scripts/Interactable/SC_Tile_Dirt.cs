@@ -7,4 +7,9 @@ public class DirtTile : Tile
         if (!IsEmpty()) return;
         player.SetMenuSetting(Player.PlayerMenuSetting.PLANTING);
     }
+
+    public override bool IsInteractable()
+    {
+        return IsEmpty();
+    }
 }

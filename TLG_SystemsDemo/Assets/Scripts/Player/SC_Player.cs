@@ -345,7 +345,7 @@ public class Player : MonoBehaviour
     {
         if (Physics.Raycast(mPlayerCamera.transform.position + mPlayerCamera.transform.forward, mPlayerCamera.transform.forward, out RaycastHit hitInfo, mInteractDistance))
         {
-            if (hitInfo.collider.gameObject.GetComponent<Interactable>() != null) 
+            if (hitInfo.collider.tag == "Interactable") 
             { 
                 mTargetObject = hitInfo.collider.gameObject;
                 return;
