@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class SC_ButtonOptions : MonoBehaviour
+public class ButtonOptions : MonoBehaviour
 {
     public void Quit() { Application.Quit(); }
 

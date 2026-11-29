@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public abstract class Tile : MonoBehaviour
+public abstract class Tile : Interactable
 {
     public enum Type { DIRT, FLOOR, STRUCTURE }
 
@@ -25,9 +25,10 @@ public abstract class Tile : MonoBehaviour
     public void AttachObject(GameObject obj)
     {
         if (!IsEmpty()) { return; }
-        mAttachedObject = obj;
-        mAttachedObject.transform.position = mAttachLocation.position;
-        mAttachedObject.transform.rotation = mAttachLocation.rotation;
+
+        GameObject attach = Instantiate(obj, mAttachLocation);
+        mAttachedObject = attach;
+        mAttachedObject.transform.localPosition = Vector3.zero;
     }
 
     public void DestroyAttachedObject()
@@ -36,6 +37,4 @@ public abstract class Tile : MonoBehaviour
         Destroy(mAttachedObject);
         mAttachedObject = null;
     }
-
-    public abstract void Interact(Player player);
 }

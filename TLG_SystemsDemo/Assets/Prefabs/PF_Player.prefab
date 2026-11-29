@@ -728,6 +728,8 @@ MonoBehaviour:
   mItemCurrent: {fileID: 1312363136749052762}
   mItemNext: {fileID: 7776198443691885406}
   mItemPrevious: {fileID: 1056665260544058296}
+  mCrosshairLeft: {fileID: 8578789502218375107}
+  mCrosshairRight: {fileID: 1699698224081536062}
 --- !u!1 &1699698224081536062
 GameObject:
   m_ObjectHideFlags: 0
@@ -2279,7 +2281,31 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 8499372314442815757}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1452016928995538883}
+        m_TargetAssemblyTypeName: PlantMenu, Assembly-CSharp
+        m_MethodName: PlantCarrot
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 9043475001958736342}
+        m_TargetAssemblyTypeName: Player, Assembly-CSharp
+        m_MethodName: CloseMenu
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &5133777803979777405
 GameObject:
   m_ObjectHideFlags: 0
@@ -2707,6 +2733,7 @@ GameObject:
   - component: {fileID: 3062876106364474022}
   - component: {fileID: 4760695613945112392}
   - component: {fileID: 3386415536297047655}
+  - component: {fileID: 1452016928995538883}
   m_Layer: 5
   m_Name: SeedMenu
   m_TagString: Untagged
@@ -2798,6 +2825,20 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1452016928995538883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5872215166868958636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21be86c514d785e44932ee272e7e8ac3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantMenu
+  mPlayer: {fileID: 9043475001958736342}
+  mCarrotPrefab: {fileID: 2867448071820866373, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
 --- !u!1 &6093592876718301482
 GameObject:
   m_ObjectHideFlags: 0

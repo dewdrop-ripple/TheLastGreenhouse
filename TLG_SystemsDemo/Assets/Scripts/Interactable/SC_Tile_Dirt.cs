@@ -4,6 +4,7 @@ public class DirtTile : Tile
 {
     public override void Interact(Player player)
     {
+        if (!IsEmpty()) return;
         player.SetMenuSetting(Player.PlayerMenuSetting.PLANTING);
     }
 }

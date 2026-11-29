@@ -303,7 +303,7 @@ public class Player : MonoBehaviour
 
         if (mInteractAction.WasPressedThisFrame() && mMenuSetting == PlayerMenuSetting.NONE && mTargetObject != null)
         {
-            mTargetObject.GetComponent<Tile>().Interact(this);
+            mTargetObject.GetComponent<Interactable>().Interact(this);
         }
     }
 
@@ -345,7 +345,7 @@ public class Player : MonoBehaviour
     {
         if (Physics.Raycast(mPlayerCamera.transform.position + mPlayerCamera.transform.forward, mPlayerCamera.transform.forward, out RaycastHit hitInfo, mInteractDistance))
         {
-            if (hitInfo.collider.tag == "Interactable") 
+            if (hitInfo.collider.gameObject.GetComponent<Interactable>() != null) 
             { 
                 mTargetObject = hitInfo.collider.gameObject;
                 return;
@@ -451,4 +451,7 @@ public class Player : MonoBehaviour
         mSelectedItemIndex--;
         if (mSelectedItemIndex == -1) { mSelectedItemIndex = mEquipedItems.Count - 1; }
     }
+
+    public bool IsTargetting() { return mTargetObject != null; }
+    public GameObject GetTargetObject() { return mTargetObject; }
 }

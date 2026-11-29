@@ -14,6 +14,9 @@ public class HUD : MonoBehaviour
     [SerializeField] private Image mItemNext;
     [SerializeField] private Image mItemPrevious;
 
+    [SerializeField] private GameObject mCrosshairLeft;
+    [SerializeField] private GameObject mCrosshairRight;
+
 
     void Update()
     {
@@ -25,5 +28,16 @@ public class HUD : MonoBehaviour
         mItemCurrent.sprite = mPlayer.GetSelectedItem().GetIcon();
         mItemNext.sprite = mPlayer.GetNextItem().GetIcon();
         mItemPrevious.sprite = mPlayer.GetPreviousItem().GetIcon();
+
+        if (mPlayer.IsTargetting())
+        {
+            mCrosshairLeft.transform.localPosition = new Vector3(-10, 0, 0);
+            mCrosshairRight.transform.localPosition = new Vector3(10, 0, 0);
+        }
+        else
+        {
+            mCrosshairLeft.transform.localPosition = new Vector3(-15, 0, 0);
+            mCrosshairRight.transform.localPosition = new Vector3(15, 0, 0);
+        }
     }
 }
