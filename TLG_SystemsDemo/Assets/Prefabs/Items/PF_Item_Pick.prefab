@@ -46,3 +46,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Item
   mName: Pick
   mIcon: {fileID: 21300000, guid: 02a0cc33434c6754abfb4e146ce24e4a, type: 3}
+  mIsTool: 1
+  mToolType: 4

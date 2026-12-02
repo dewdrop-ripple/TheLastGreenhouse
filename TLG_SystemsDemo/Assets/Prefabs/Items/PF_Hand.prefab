@@ -46,3 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Item
   mName: Hand
   mIcon: {fileID: 140433255743585067, guid: d6f18b2780e60e946aaebd65539ff585, type: 3}
+  mIsTool: 1

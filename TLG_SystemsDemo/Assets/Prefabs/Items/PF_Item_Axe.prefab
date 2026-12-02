@@ -46,3 +46,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Item
   mName: Axe
   mIcon: {fileID: 21300000, guid: b1093a1e4f53967489f34709f219cd62, type: 3}
+  mIsTool: 1
+  mToolType: 1

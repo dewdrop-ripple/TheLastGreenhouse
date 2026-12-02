@@ -46,3 +46,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Item
   mName: Hoe
   mIcon: {fileID: 21300000, guid: 80d5793b23ba7234196e9012a532cb1b, type: 3}
+  mIsTool: 1
+  mToolType: 3

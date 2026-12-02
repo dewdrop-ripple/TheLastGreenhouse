@@ -1,6 +1,4 @@
-using NUnit.Framework;
 using System.Collections.Generic;
-using System.Diagnostics;
 using UnityEngine;
 
 public class Plant : Interactable
@@ -54,6 +52,8 @@ public class Plant : Interactable
 
     public override void Interact(Player player) 
     {
+        if (player.GetEquipedItem().GetToolType() != Item.ToolType.HAND) return;
+
         if (mRegrows)
         {
             mStage = mLastUngrownStage - 1;

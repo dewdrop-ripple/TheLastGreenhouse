@@ -2,9 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
-using UnityEngine.UIElements;
-using static UnityEngine.GraphicsBuffer;
 
 public class Player : MonoBehaviour
 {
@@ -42,8 +39,6 @@ public class Player : MonoBehaviour
     [SerializeField] private float mGamepadExtraSens = 15;
 
     private float mPitch = 90;
-
-    private Vector3 mLastPos;
 
     // Input Actions
     private InputAction mMoveAction;
@@ -126,9 +121,6 @@ public class Player : MonoBehaviour
         mJumpAction = InputSystem.actions.FindAction("Jump", throwIfNotFound: true);
         mCycleWeaponAction = InputSystem.actions.FindAction("CycleWeapon", throwIfNotFound: true);
         mPauseAction = InputSystem.actions.FindAction("Pause", throwIfNotFound: true);
-
-        // For checks
-        mLastPos = transform.position;
     }
 
 
@@ -203,8 +195,6 @@ public class Player : MonoBehaviour
         ApplyPlayerInput();
         ApplyGravity();
         CheckLookTarget();
-
-        mLastPos = transform.position;
 
         mCharacterController.Move(mKinematicMotion * Time.deltaTime); // Velocity is in m/s, so account for framerate
     }
@@ -455,4 +445,6 @@ public class Player : MonoBehaviour
 
     public bool IsTargetting() { return mTargetObject != null; }
     public GameObject GetTargetObject() { return mTargetObject; }
+
+    public Item GetEquipedItem() { return  mEquipedItems[mSelectedItemIndex]; }
 }

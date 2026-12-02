@@ -81,7 +81,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4410786913225550128, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
       propertyPath: m_Size.x
-      value: 0.6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4410786913225550128, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
       propertyPath: m_Size.y
@@ -89,7 +89,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4410786913225550128, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
       propertyPath: m_Size.z
-      value: 0.6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4410786913225550128, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
       propertyPath: m_Center.y
@@ -139,6 +139,14 @@ PrefabInstance:
       propertyPath: mModel
       value: 
       objectReference: {fileID: 3940214215922296087}
+    - target: {fileID: 7809255662291747508, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
+      propertyPath: mRandomShift
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7809255662291747508, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
+      propertyPath: mTimeBetweenStages
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 7809255662291747508, guid: 9caabf847b98df446bd45dbb5676652f, type: 3}
       propertyPath: 'mStages.Array.data[0]'
       value: 

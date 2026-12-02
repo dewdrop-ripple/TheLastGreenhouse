@@ -46,3 +46,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Item
   mName: Shovel
   mIcon: {fileID: 21300000, guid: 103f2b610ea063e4da7b9f461dbce163, type: 3}
+  mIsTool: 1
+  mToolType: 5
