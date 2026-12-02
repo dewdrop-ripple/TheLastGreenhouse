@@ -387,14 +387,15 @@ public class Player : MonoBehaviour
 
             case PlayerMenuSetting.PLANTING:
                 InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
-                FindAnyObjectByType<EventSystem>().SetSelectedGameObject(mPlantMenuFirstButton);
                 Time.timeScale = 0.0f;
+                FindAnyObjectByType<EventSystem>().SetSelectedGameObject(mPlantMenuFirstButton);
                 break;
 
             case PlayerMenuSetting.NONE:
             default:
                 InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsInFixedUpdate;
                 Time.timeScale = 1.0f;
+                FindAnyObjectByType<EventSystem>().SetSelectedGameObject(null);
                 break;
         }
     }
