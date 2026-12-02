@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,7 +8,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     // Player to spawn
-    [SerializeField] private string mSpawnPlayerSceneName;
+    [SerializeField] private List<string> mSpawnPlayerSceneNames;
     [SerializeField] private GameObject mPlayerPrefab;
     
 
@@ -19,7 +20,7 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        if (SceneManager.GetActiveScene().name == mSpawnPlayerSceneName && !FindAnyObjectByType<Player>())
+        if (mSpawnPlayerSceneNames.Contains(SceneManager.GetActiveScene().name) && !FindAnyObjectByType<Player>())
         {
             Transform spawn = GameObject.FindWithTag("PlayerSpawn").transform;
             GameObject player = Instantiate(mPlayerPrefab, spawn.position, spawn.rotation);
